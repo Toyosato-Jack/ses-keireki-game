@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>経歴詐称SES面談ゲーム</title>
 <link rel="icon" href="data:,">
+<meta name="description" content="エンジニアの経歴をどこまで盛れる？SES社長になって単価を上げ、上場を目指す風刺コメディ3Dゲーム。バレたら関西空港から国「カンゲン」へ逃亡！">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="経歴詐称SES面談ゲーム">
+<meta property="og:title" content="経歴詐称SES面談ゲーム 〜盛って、売って、上場して……逃げろ〜">
+<meta property="og:description" content="エンジニアの経歴をどこまで盛れる？SES社長になって単価を上げ、上場を目指す風刺コメディ3Dゲーム。バレたら関西空港から国「カンゲン」へ逃亡！（フィクションです）">
+<meta property="og:url" content="https://toyosato-jack.github.io/ses-keireki-game/">
+<meta property="og:image" content="https://toyosato-jack.github.io/ses-keireki-game/shots/0_title.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="経歴詐称SES面談ゲーム">
+<meta name="twitter:description" content="経歴を盛って単価アップ→上場→円満退任…と思いきや、関西空港から国「カンゲン」へ逃亡！？風刺コメディ3Dゲーム">
+<meta name="twitter:image" content="https://toyosato-jack.github.io/ses-keireki-game/shots/0_title.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;color:#222;user-select:none;-webkit-user-select:none}
@@ -86,6 +100,12 @@ input[type=range]{width:100%}
 #ending .stats{font-size:13px;margin:12px 0;color:#333}
 .flag{width:150px;height:96px;margin:6px auto 10px;border:1px solid #999;background:linear-gradient(180deg,#0a8f5a 0 33%,#fff 33% 66%,#e2b100 66%);position:relative}
 .flag:after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c8102e;font-size:44px}
+.share{margin:14px 0 4px;padding:12px;border-radius:12px;background:#f7f7fb;border:1px solid #e5e7eb}
+.share .lbl{font-weight:800;font-size:14px;margin-bottom:8px}
+.share .sbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.share button{font-size:13px;padding:8px 12px}
+.share .x{background:#000}.share .line{background:#06c755}.share .fb{background:#1877f2}.share .nat{background:#7c3aed}.share .copy{background:#475569}
+#copyMsg{font-size:12px;color:#0a7d2c;min-height:16px;margin-top:6px}
 @media (max-width:760px){
  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:54vh;border-radius:14px 14px 0 0;padding:12px}
  .chip{font-size:11px;padding:4px 7px}.chip b{font-size:13px}
@@ -743,10 +763,45 @@ function ending(type){
     arrest:{h:'🚓 GAME OVER',s:'逮捕エンド',t:`関西空港で警察に確保された。変装（${disg.name}）もむなしく、取調室で一言。<br>「経歴、盛ってますよね？」<br>……詐欺罪等の容疑で取り調べが始まる。<b>経歴詐称、ダメ、ゼッタイ。</b>`,c:'#c00'},
   }[type];
   $('#endBox').innerHTML=`<h1 style="color:${E.c}">${E.h}</h1><div class="sub">${E.s}</div>${E.flag?'<div class="flag"></div><div style="font-weight:800;margin-bottom:8px">国「カンゲン」国旗</div>':''}<div class="txt">${E.t}</div>${stats}
+   <div class="share" id="shareBox"><div class="lbl">📣 結果をシェアする</div><div class="sbtns">
+     <button class="x" id="shX">𝕏 ポスト</button><button class="line" id="shLine">LINE</button><button class="fb" id="shFb">Facebook</button>
+     <button class="nat hidden" id="shNative">📤 共有</button><button class="copy" id="shCopy">🔗 リンクをコピー</button></div><div id="copyMsg"></div></div>
    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="gold" id="btnRetry">もう一度遊ぶ</button></div>
    <div class="disclaimer" style="color:#555;background:#f3f3f3;border-color:#ddd">※フィクション・風刺です。経歴詐称は違法です。</div>`;
   show('#ending'); window.__game.ending=type;
   $('#btnRetry').onclick=()=>{ location.href=location.pathname; };
+  setupShare(type,E);
+}
+const SHARE_URL='https://toyosato-jack.github.io/ses-keireki-game/';
+const SHARE_TAG='#経歴詐称SES面談ゲーム';
+function shareText(type,E){
+  const name=E.h.replace(/^\S+\s/,'')+(type==='arrest'?'（逮捕エンド）':'');
+  const via=G.reason==='funds'?'資金ショートで夜逃げ→':G.reason==='shareholder'?'上場→株主に詐称発覚→':'';
+  const months=Math.max(0,G.month-1);
+  let res;
+  if(type==='escape'||type==='arrest'){
+    const t=A?Math.floor(A.time):0;
+    res=`${via}変装「${disg.name}」で関西空港${type==='escape'?`を${t}秒で突破し国「カンゲン」へ逃亡成功！✈️`:`に突入するも${t}秒で逮捕…🚓`}\n経営${months}ヶ月／最終月次売上${fmt(G.rev)}／盛った量${G.totalFraud}pt`;
+  } else {
+    res=`${months}ヶ月で上場！最終月次売上${fmt(G.rev)}／盛った量${G.totalFraud}pt${type==='honest'?'（一切盛らず！）':''}`;
+  }
+  return `【${name}】\n${res}\n${SHARE_TAG}`;
+}
+function openShare(u){ const w=window.open(u,'_blank','noopener,noreferrer'); if(w) w.opener=null; }
+function setupShare(type,E){
+  const text=shareText(type,E), enc=encodeURIComponent, url=SHARE_URL;
+  window.__game.shareText=text;
+  $('#shX').onclick=()=>openShare(`https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`);
+  $('#shLine').onclick=()=>openShare(`https://social-plugins.line.me/lineit/share?url=${enc(url)}&text=${enc(text)}`);
+  $('#shFb').onclick=()=>openShare(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`);
+  if(navigator.share){ const b=$('#shNative'); b.classList.remove('hidden'); b.onclick=()=>navigator.share({title:'経歴詐称SES面談ゲーム',text,url}).catch(()=>{}); }
+  $('#shCopy').onclick=async()=>{
+    const full=text+'\n'+url; let ok=false;
+    try{ await navigator.clipboard.writeText(full); ok=true; }catch(e){
+      try{ const ta=document.createElement('textarea'); ta.value=full; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(e2){}
+    }
+    $('#copyMsg').textContent=ok?'コピーしました！':'コピーできませんでした：'+url;
+  };
 }
 
 // ---------- main loop ----------
